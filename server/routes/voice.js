@@ -32,9 +32,6 @@ router.post('/', authMiddleware, upload.single('audio'), async (req, res) => {
     });
 
     const data = await response.json();
-    console.log('=== WHISPER STATUS:', response.status);
-    console.log('=== WHISPER BODY:', JSON.stringify(data));
-
     if (!response.ok) {
       throw new Error('Whisper error: ' + (data.error?.message || JSON.stringify(data)));
     }

@@ -87,7 +87,7 @@ export default function ConvertPage() {
       const formData = new FormData();
       formData.append('audio', audioBlob, 'audio.webm');
 
-      const response = await fetch('http://localhost:5000/api/voice', {
+      const response = await fetch('/api/voice', {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${token}` },
         body: formData

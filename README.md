@@ -61,17 +61,11 @@ This installs dependencies for root, client, and server automatically.
 
 ### Step 4 — Configure Environment
 
-The server `.env` file is already created at `server/.env`. 
+Copy `server/.env.example` to `server/.env` and set a long random `JWT_SECRET`.
+To enable AI-powered code generation and voice transcription, add your Groq API key:
 
-For AI-powered code generation, add your Anthropic API key:
-
-```env
-ANTHROPIC_API_KEY=sk-ant-your-key-here
-```
-
-> **Note:** Without an API key, THOR AI uses built-in example code templates. Everything else works fully!
-
-Get a free API key at: https://console.anthropic.com
+Without a Groq API key, code generation uses built-in example templates. Voice transcription requires the key.
+Get an API key at: https://console.groq.com/keys
 
 ### Step 5 — Start the Application
 
@@ -185,19 +179,17 @@ Then update `store.js` to use Mongoose models. The route files need no changes.
 
 ---
 
-## 🚀 Production Deployment
+## Production Deployment (Vercel)
 
-### Frontend (Vercel)
-```bash
-cd client && npm run build
-# Deploy the build/ folder to Vercel
-```
+The React app and Express API deploy together to Vercel. The API runs as on-demand serverless functions, so your computer does not need to stay on. User accounts and conversion history are stored in Upstash Redis and persist across function cold starts.
 
-### Backend (Railway / Render)
-```bash
-# Set environment variables in your hosting dashboard:
-# PORT, JWT_SECRET, ANTHROPIC_API_KEY, NODE_ENV=production
-```
+1. Push the project to GitHub. `.env` files are ignored; never commit API keys, JWT secrets, or Redis credentials.
+2. Create a Redis database in Upstash and copy its REST URL and REST token.
+3. Import the GitHub repository into Vercel. Keep the project root at the repository root; `vercel.json` configures the build and routing.
+4. In Vercel project settings, add `NODE_ENV=production`, `JWT_SECRET`, `GROQ_API_KEY`, `UPSTASH_REDIS_REST_URL`, and `UPSTASH_REDIS_REST_TOKEN` for Production and Preview. Generate a unique long random `JWT_SECRET` and use the same value across deployments.
+5. Deploy. Vercel provides a public HTTPS URL for the app and API.
+
+The server intentionally refuses to start in production without both Upstash variables. Local development uses the in-memory store; local user/history data is not persistent across server restarts.
 
 ---
 

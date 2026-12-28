@@ -1,6 +1,6 @@
 const express = require('express');
 const authMiddleware = require('../middleware/auth');
-const { history, uuidv4 } = require('../models/store');
+const { uuidv4, addHistory } = require('../models/store');
 
 const router = express.Router();
 
@@ -78,7 +78,7 @@ Rules:
 async function callAnthropicAPI(prompt, language) {
   const apiKey = process.env.GROQ_API_KEY;
 
-  if (!apiKey || apiKey === 'gsk_your_groq_key_here') {
+  if (!apiKey) {
     return generateMockCode(prompt, language);
   }
 
@@ -89,7 +89,7 @@ async function callAnthropicAPI(prompt, language) {
       'Authorization': `Bearer ${apiKey}`
     },
     body: JSON.stringify({
-      model: 'llama-3.3-70b-versatile',
+      model: 'openai/gpt-oss-120b',
       max_tokens: 2000,
       messages: [
   {
@@ -129,9 +129,6 @@ FORMAT RULES:
   });
 
   const data = await response.json();
-
-  console.log('=== GROQ STATUS:', response.status);
-  console.log('=== GROQ BODY:', JSON.stringify(data));
 
   if (!response.ok) {
     throw new Error('Groq API error ' + response.status + ': ' + (data.error?.message || JSON.stringify(data)));
@@ -375,7 +372,7 @@ router.post('/', authMiddleware, async (req, res) => {
       createdAt: new Date().toISOString(),
       title: prompt.substring(0, 60) + (prompt.length > 60 ? '...' : '')
     };
-    history.push(entry);
+    await addHistory(entry);
 
     res.json({ success: true, code, entry });
   } catch (e) {
